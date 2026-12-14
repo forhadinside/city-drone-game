@@ -6,151 +6,187 @@
 <link rel="icon" href="data:,">
 <title>Bangladesh Drone Game — Jio Forhad</title>
 <style>
-  :root{color-scheme:dark;--ink:#fff;--dim:rgba(255,255,255,.72);--plate:rgba(8,13,20,.42);--line:rgba(255,255,255,.2);--accent:#37e0c8;--warn:#ffb340;--bad:#ff5a5a}
+  :root{color-scheme:dark;--ink:#fff;--dim:rgba(255,255,255,.75);--navy:rgba(6,32,58,.88);--navy2:rgba(8,42,74,.82);--line:rgba(130,205,255,.38);--cyan:#35d6f5;--yellow:#ffe600;--green:#37e08a;--warn:#ffb340;--bad:#ff5a5a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#a8c4d8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+  html,body{margin:0;height:100%;overflow:hidden;background:#79b8e8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
   #scene{position:fixed;inset:0;touch-action:none}
   #scene canvas{display:block}
   .hud{position:fixed;z-index:5;user-select:none;-webkit-user-select:none;pointer-events:none}
   .num{font-variant-numeric:tabular-nums}
-  #topbar{top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(5px + env(safe-area-inset-top,0px)) 10px 5px;background:linear-gradient(rgba(5,8,15,.42),rgba(5,8,15,0));font-size:12px}
-  #modeBadge{pointer-events:auto;cursor:pointer;border:1px solid var(--line);background:var(--plate);color:#fff;border-radius:6px;padding:4px 8px;font-weight:700;min-height:32px;font-size:12px}
-  #modeBadge.sport{color:var(--warn);border-color:var(--warn)}
-  #modeBadge.cine{color:#7dd8ff;border-color:#7dd8ff}
-  .topItem{display:flex;align-items:center;gap:4px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.65)}
-  .bars{display:inline-flex;align-items:flex-end;gap:2px}
-  .bars i{width:3px;background:#fff;border-radius:1px;display:block}
-  .bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:10px}.bars i:nth-child(4){height:13px}
-  #recDot{width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:blink 1.6s infinite}
-  @keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.25}}
-  #battWrap{margin-left:auto;display:flex;align-items:center;gap:6px}
-  #battBar{width:38px;height:11px;border:1.5px solid rgba(255,255,255,.8);border-radius:3px;position:relative}
-  #battFill{position:absolute;top:1.5px;bottom:1.5px;left:1.5px;background:#37e08a;border-radius:1px}
+  button{font-family:inherit}
+  /* ===== top bar: reference-er moto altitude/speed | compass | battery/GPS | gear ===== */
+  #topbar{top:0;left:0;right:0;display:flex;align-items:flex-start;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0}
+  .pill{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,rgba(10,48,86,.92),rgba(5,28,54,.88));border:1px solid var(--line);border-radius:16px;padding:7px 14px;box-shadow:0 4px 16px rgba(0,20,40,.35);flex:none}
+  .pill .lab{font-size:11px;color:#eaf6ff;line-height:1.15;white-space:nowrap}
+  .pill .val{font-size:20px;font-weight:800;color:var(--yellow);line-height:1.1;white-space:nowrap}
+  .pill .val small{font-size:12px;font-weight:700}
+  .pill .div{width:1px;align-self:stretch;background:rgba(255,255,255,.35);margin:2px 0}
+  .pill svg{flex:none}
+  #compass{flex:1 1 auto;min-width:120px;max-width:440px;height:44px;margin:2px auto 0}
+  #battBar{width:19px;height:30px;border:2px solid #fff;border-radius:4px;position:relative;flex:none;background:rgba(0,0,0,.25)}
+  #battBar:before{content:"";position:absolute;top:-6px;left:4px;right:4px;height:4px;background:#fff;border-radius:2px 2px 0 0}
+  #battFill{position:absolute;left:1.5px;right:1.5px;bottom:1.5px;height:calc(100% - 3px);background:linear-gradient(180deg,#5df06a,#1db954);border-radius:2px}
   #battFill.low{background:var(--bad)}
-  #compass{top:calc(40px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:172px;height:19px;opacity:.92}
-  /* mission: ek line, tap korle score, kichukkhon por halka hoye jay */
-  #mission{top:calc(66px + env(safe-area-inset-top,0px));left:10px;background:var(--plate);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:11.5px;line-height:1.3;max-width:60vw;pointer-events:auto;cursor:pointer;transition:opacity .6s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #mission b{color:var(--accent);font-weight:700}
-  #mission.dim{opacity:.58}
+  #battPct{font-size:19px;font-weight:800;color:#fff}
+  .gpsBars{display:inline-flex;align-items:flex-end;gap:2px;margin-left:5px}
+  .gpsBars i{width:4px;background:#3ee06a;border-radius:1px;display:block}
+  .gpsBars i:nth-child(1){height:5px}.gpsBars i:nth-child(2){height:8px}.gpsBars i:nth-child(3){height:11px}.gpsBars i:nth-child(4){height:14px}
+  #settingsBtn{pointer-events:auto;flex:none;width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(10,48,86,.92),rgba(5,28,54,.88));color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,20,40,.35)}
+  #settingsBtn:active{background:rgba(53,214,245,.4)}
+  #settingsBtn svg{width:28px;height:28px;fill:#fff}
+  /* mission + warning: compass-er niche chhoto */
+  #mission{top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(6,32,58,.62);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 12px;font-size:11.5px;line-height:1.3;max-width:62vw;pointer-events:auto;cursor:pointer;transition:opacity .6s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  #mission b{color:#8ff3ff;font-weight:700}
+  #mission.dim{opacity:.55}
   #mission .scoreLine{display:none;color:var(--dim)}
-  #mission.open{border-radius:10px;white-space:normal}
+  #mission.open{border-radius:12px;white-space:normal;text-align:center}
   #mission.open .scoreLine{display:block}
-  #warn{top:calc(66px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(120,40,0,.6);border:1px solid var(--warn);color:#ffe2b0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;display:none;white-space:nowrap}
-  #cross{top:50%;left:50%;transform:translate(-50%,-50%);opacity:.55;width:30px;height:30px}
-  #telemetry{bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);display:flex;background:var(--plate);border:1px solid var(--line);border-radius:9px;overflow:hidden}
-  .tele{padding:3px 9px;text-align:center;border-right:1px solid var(--line)}
-  .tele:last-child{border-right:0}
-  .tele .v{font-size:14px;font-weight:700;line-height:1.15;white-space:nowrap}
-  .tele .v small{font-size:9.5px;color:var(--dim);font-weight:500}
-  .tele .k{font-size:8.5px;letter-spacing:.07em;color:var(--dim);text-transform:uppercase;white-space:nowrap}
-  #mapWrap{left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--plate);border:1px solid var(--line);border-radius:9px;padding:4px}
-  #minimap{width:104px;height:104px;display:block}
-  #mapWrap .cap{display:none}
-  /* dan dike chhoto icon button, label nai */
-  #sideBtns{right:10px;top:50%;transform:translateY(-56%);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:auto}
-  .roundBtn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(8,13,20,.38);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-  .roundBtn:active{background:rgba(55,224,200,.35)}
-  .roundBtn svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  #shutter{width:48px;height:48px}
-  #shutter .core{width:35px;height:35px;border-radius:50%;background:#fff}
-  #shutter:active .core{background:var(--accent)}
-  .sideLbl{display:none}
-  #viewBtn{width:60px;height:44px;border-radius:99px;flex-direction:row;gap:4px;background:rgba(8,24,30,.55);border-color:rgba(55,224,200,.75);padding:0 6px}
-  #viewBtn .vTop{display:flex;align-items:center}
-  #viewBtn .vTop svg{width:17px;height:17px}
-  #viewLbl{font-size:10.5px;font-weight:700;color:var(--accent);line-height:1.1;white-space:nowrap}
-  /* GIMBAL: bam kinare soru slider, boro box nai */
-  #gimbalWrap{position:fixed;z-index:7;left:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(8,13,20,.34);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:7px 2px;width:36px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-  #gimbalWrap .k{font-size:8px;font-weight:800;color:rgba(255,255,255,.75);letter-spacing:.08em}
-  #gimbal{position:relative;width:46px;margin:0 -7px;height:122px;cursor:pointer;touch-action:none;outline:none;flex:none}
-  #gimbal .gTrack{position:absolute;left:50%;top:7px;bottom:7px;width:5px;transform:translateX(-50%);border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden}
-  #gimbal .gFill{position:absolute;left:0;right:0;bottom:0;background:var(--accent);height:46%}
-  #gimbal .gThumb{position:absolute;left:50%;top:54%;width:27px;height:21px;transform:translate(-50%,-50%);border-radius:99px;background:linear-gradient(#43536e,#1d2739);border:1.5px solid var(--accent);box-shadow:0 3px 9px rgba(0,0,0,.45)}
+  #warn{top:calc(88px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(120,40,0,.65);border:1px solid var(--warn);color:#ffe2b0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;display:none;white-space:nowrap;z-index:6}
+  #rotateHint{display:none}
+  #cross{top:50%;left:50%;transform:translate(-50%,-50%);opacity:.85;width:44px;height:44px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+  /* ===== circular minimap, bam dike ===== */
+  #mapWrap{left:14px;top:calc(76px + env(safe-area-inset-top,0px));width:clamp(92px,19vmin,138px);height:clamp(92px,19vmin,138px);border-radius:50%;border:3px solid rgba(160,225,255,.85);box-shadow:0 0 0 2px rgba(6,32,58,.55),0 6px 18px rgba(0,20,40,.4);overflow:hidden;pointer-events:auto;cursor:pointer;background:#3d6b38}
+  #minimap{width:100%;height:100%;display:block}
+  #mapWrap .north{position:absolute;top:3px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:900;color:var(--yellow);text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+  /* ===== gimbal: bam pashe chhoto soru slider ===== */
+  #gimbalWrap{position:fixed;z-index:7;left:calc(22px + clamp(92px,19vmin,138px));top:calc(80px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(6,32,58,.55);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:6px 2px;width:34px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  #gimbalWrap .k{font-size:8px;font-weight:800;color:rgba(255,255,255,.8);letter-spacing:.08em}
+  #gimbal{position:relative;width:44px;margin:0 -7px;height:clamp(72px,15vmin,104px);cursor:pointer;touch-action:none;outline:none;flex:none}
+  #gimbal .gTrack{position:absolute;left:50%;top:7px;bottom:7px;width:5px;transform:translateX(-50%);border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+  #gimbal .gFill{position:absolute;left:0;right:0;bottom:0;background:var(--cyan);height:46%}
+  #gimbal .gThumb{position:absolute;left:50%;top:54%;width:26px;height:20px;transform:translate(-50%,-50%);border-radius:99px;background:linear-gradient(#5a6c88,#24344e);border:1.5px solid var(--cyan);box-shadow:0 3px 9px rgba(0,0,0,.45)}
   #gimbal .gThumb:before{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;margin-top:-1px;background:rgba(255,255,255,.85);box-shadow:0 -4px 0 rgba(255,255,255,.5),0 4px 0 rgba(255,255,255,.5)}
   #gimbal:focus-visible .gThumb{box-shadow:0 0 0 3px #fff,0 3px 9px rgba(0,0,0,.45)}
   #gimbalVal{font-size:10px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-  .stick{position:fixed;z-index:6;width:104px;height:104px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:radial-gradient(circle,rgba(10,14,22,.16),rgba(10,14,22,.38));touch-action:none;user-select:none;-webkit-user-select:none;display:none}
-  .stick .knob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(90,106,133,.9),rgba(35,44,63,.9));border:1.5px solid rgba(255,255,255,.55);transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(0,0,0,.45)}
-  .stick .tag{display:none}
-  #stickL{left:14px;bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  #stickR{right:14px;bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.touch .stick{display:block}
-  body.touch #mapWrap{display:none}
-  #toast{bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);background:rgba(8,30,26,.78);border:1px solid rgba(55,224,200,.6);color:#d8fff6;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .25s;white-space:normal;text-align:center;line-height:1.35;max-width:min(440px,78vw)}
-  #card{position:fixed;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(rgba(8,20,30,.08),rgba(8,20,30,.38))}
-  #cardInner{background:rgba(10,20,26,.86);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:92dvh;overflow:auto}
-  #card h1{margin:0 0 2px;font-size:26px}
-  #card h1 span{color:#37e08a}
-  #card .sub{color:var(--dim);font-size:13.5px;margin:0 0 12px;line-height:1.5}
-  .ctlGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font-size:12.5px;line-height:1.5;margin-bottom:12px}
-  .ctlGrid b{color:#fff;background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:5px;padding:0 6px;font-weight:600;white-space:nowrap}
-  .ctlGrid div{color:var(--dim)}
-  #rcNote{font-size:12.5px;color:#cfe8ff;background:rgba(40,90,160,.25);border:1px solid rgba(120,180,255,.4);border-radius:10px;padding:9px 12px;line-height:1.55;margin-bottom:12px}
-  #padStatus{font-weight:700;color:var(--warn)}
-  #padStatus.on{color:#37e08a}
-  .rowBtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  #startBtn{flex:1;min-height:50px;border:0;border-radius:12px;background:linear-gradient(135deg,#0a9e5c,#067a45);color:#fff;font-size:16px;font-weight:800;cursor:pointer;padding:12px 16px}
-  #qualityBtn{min-height:50px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
-  #errBox{position:fixed;z-index:50;left:12px;right:12px;top:60px;background:rgba(120,10,10,.92);border-radius:10px;padding:12px 14px;font-size:13px;display:none;white-space:pre-wrap}
-  #padHud{top:calc(140px + env(safe-area-inset-top,0px));left:10px;background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:10.5px;line-height:1.4;color:var(--dim);max-width:56vw;display:none}
-  #padHud b{color:#cfe8ff;font-weight:600}
-  /* ekta chhoto menu button: jayga + QuickShots vitore */
-  #menuBtns{top:calc(98px + env(safe-area-inset-top,0px));left:10px;pointer-events:auto}
-  #menuBtn{border:1px solid var(--line);background:var(--plate);color:#fff;border-radius:99px;padding:0 13px;font-size:12px;font-weight:700;cursor:pointer;min-height:40px}
-  #menuBtn:active{background:rgba(55,224,200,.35)}
-  #menuDrop{display:none;flex-direction:column;gap:6px;margin-top:6px}
-  #menuDrop.open{display:flex}
-  .menuBtn{border:1px solid var(--line);background:rgba(8,16,24,.72);color:#fff;border-radius:99px;padding:0 13px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:42px;text-align:left}
-  .menuBtn:active{background:rgba(55,224,200,.35)}
-  .panel{position:fixed;z-index:8;left:10px;top:calc(196px + env(safe-area-inset-top,0px));width:min(292px,84vw);max-height:58dvh;overflow:auto;background:rgba(10,18,26,.92);border:1px solid var(--line);border-radius:14px;padding:12px;display:none;pointer-events:auto}
-  .panel.open{display:block}
-  .panel h3{margin:0 0 8px;font-size:14.5px}
-  .panel .hint{font-size:11.5px;color:var(--dim);line-height:1.5;margin:8px 0 0}
-  .placeBtn,.shotBtn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;border-radius:9px;padding:10px 12px;margin:0 0 7px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:42px}
-  .placeBtn:active,.shotBtn:active,.shotBtn.on{background:rgba(55,224,200,.32);border-color:var(--accent)}
-  .sliderRow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin:7px 0}
-  .sliderRow span{width:74px;flex:none}
+  /* ===== dan dike camera / record / gallery ===== */
+  #sideBtns{right:14px;top:calc(76px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:clamp(7px,1.6vmin,13px);align-items:center;pointer-events:auto}
+  .roundBtn{width:clamp(46px,8.4vmin,58px);height:clamp(46px,8.4vmin,58px);border-radius:50%;border:2px solid rgba(190,230,255,.75);background:radial-gradient(circle at 35% 30%,rgba(20,70,120,.88),rgba(5,28,54,.88));color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(0,20,40,.4)}
+  .roundBtn:active{background:rgba(53,214,245,.45)}
+  .roundBtn svg{width:55%;height:55%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #recBtn .dot{width:52%;height:52%;border-radius:50%;background:#ff2d20;display:block;box-shadow:inset 0 -3px 6px rgba(0,0,0,.35)}
+  #recBtn.on{border-color:#ff2d20}
+  #recBtn.on .dot{border-radius:22%;animation:blink 1s infinite}
+  @keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.3}}
+  /* ===== boro duita joystick ===== */
+  .stick{position:fixed;z-index:6;width:clamp(124px,25vmin,182px);height:clamp(124px,25vmin,182px);border-radius:50%;border:2px solid rgba(90,220,255,.85);background:radial-gradient(circle,rgba(8,44,80,.34) 0%,rgba(6,34,66,.58) 68%,rgba(5,26,52,.72) 100%);box-shadow:0 0 18px rgba(53,214,245,.55),inset 0 0 26px rgba(53,214,245,.28);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+  .stick .knob{position:absolute;left:50%;top:50%;width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f4f6f8,#c9ced6 55%,#9aa1ac);border:1px solid rgba(255,255,255,.8);transform:translate(-50%,-50%);box-shadow:0 5px 14px rgba(0,0,0,.5)}
+  .stick .arr{position:absolute;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:13px solid rgba(255,255,255,.92);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}
+  .stick .arr.u{top:7%;left:50%;transform:translateX(-50%)}
+  .stick .arr.d{bottom:7%;left:50%;transform:translateX(-50%) rotate(180deg)}
+  .stick .arr.l{left:7%;top:50%;transform:translateY(-50%) rotate(-90deg)}
+  .stick .arr.r{right:7%;top:50%;transform:translateY(-50%) rotate(90deg)}
+  #stickL{left:16px;bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #stickR{right:16px;bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* ===== bottom: Distance | Take Off Land Return | Flight Time ===== */
+  .cornerPill{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(10,48,86,.9),rgba(5,28,54,.88));border:1px solid var(--line);border-radius:15px;padding:6px 13px;box-shadow:0 4px 16px rgba(0,20,40,.35)}
+  .cornerPill .lab{font-size:11px;color:#eaf6ff;line-height:1.15;white-space:nowrap}
+  .cornerPill .val{font-size:19px;font-weight:800;color:var(--yellow);line-height:1.1;white-space:nowrap}
+  .cornerPill .val small{font-size:12px}
+  #distPill{left:12px}
+  #flightPill{right:12px}
+  #recDot{width:9px;height:9px;border-radius:50%;background:#ff2d20;display:none;animation:blink 1.2s infinite;flex:none}
+  #centerBtns{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);display:flex;gap:12px;pointer-events:auto}
+  .flightBtn{width:clamp(86px,13vw,118px);height:66px;border-radius:17px;border:1.5px solid rgba(130,205,255,.55);background:linear-gradient(180deg,rgba(10,48,86,.86),rgba(5,28,54,.86));color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14.5px;font-weight:700;box-shadow:0 4px 16px rgba(0,20,40,.35)}
+  .flightBtn svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .flightBtn:active{background:rgba(53,214,245,.45)}
+  .flightBtn:disabled{opacity:.42;cursor:default}
+  .flightBtn.ready{border-color:var(--cyan);animation:pulseGlow 1.8s infinite}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 6px rgba(53,214,245,.35)}50%{box-shadow:0 0 20px rgba(53,214,245,.85)}}
+  @media (prefers-reduced-motion:reduce){.flightBtn.ready,#recBtn.on .dot,#recDot{animation:none}}
+  /* mode + view chhoto pill, center button-er upore */
+  #quickRow{bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+  .quickPill{border:1px solid rgba(255,255,255,.35);background:rgba(6,32,58,.66);color:#fff;border-radius:99px;padding:0 13px;min-height:34px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .quickPill:active{background:rgba(53,214,245,.4)}
+  .quickPill svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #modeBadge.sport{color:var(--warn);border-color:var(--warn)}
+  #modeBadge.cine{color:#7dd8ff;border-color:#7dd8ff}
+  #viewLbl{color:#8ff3ff}
+  #toast{bottom:calc(130px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);background:rgba(6,40,66,.85);border:1px solid rgba(53,214,245,.65);color:#e2f7ff;border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:600;opacity:0;transition:opacity .25s;white-space:normal;text-align:center;line-height:1.35;max-width:min(460px,72vw);z-index:8}
+  #padHud{left:14px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(6,32,58,.78);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.4;color:var(--dim);max-width:56vw;display:none;z-index:8}
+  #padHud b{color:#cfe8ff}
+  /* ===== settings / gallery drawer ===== */
+  .drawer{position:fixed;z-index:12;top:0;right:0;bottom:0;width:min(348px,90vw);background:rgba(6,26,48,.96);border-left:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow:auto;transform:translateX(105%);transition:transform .28s ease;pointer-events:auto}
+  .drawer.open{transform:none;box-shadow:-12px 0 34px rgba(0,10,25,.5)}
+  .drawer h2{margin:0 0 4px;font-size:19px;display:flex;align-items:center;justify-content:space-between}
+  .drawer h3{margin:18px 0 8px;font-size:14px;color:#8ff3ff}
+  .drawer .hint{font-size:11.5px;color:var(--dim);line-height:1.55;margin:8px 0 0}
+  .closeBtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer;flex:none}
+  .segRow{display:flex;gap:7px;flex-wrap:wrap}
+  .segBtn{flex:1;min-width:76px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;border-radius:11px;padding:9px 6px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:42px;line-height:1.3}
+  .segBtn small{display:block;font-size:10px;color:var(--dim);font-weight:500}
+  .segBtn.sel{border-color:var(--green);background:rgba(10,158,92,.3)}
+  .placeBtn,.shotBtn{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 7px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:42px}
+  .placeBtn:active,.shotBtn:active{background:rgba(53,214,245,.35)}
+  .sliderRow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin:8px 0}
+  .sliderRow span{width:78px;flex:none}
   .sliderRow input{flex:1;min-width:0}
-  .sliderRow b{width:44px;text-align:right;color:#fff}
-  #recBtn .dot{width:17px;height:17px;border-radius:50%;background:#ff3b30;display:block}
-  #recBtn.on{border-color:#ff3b30;background:rgba(255,59,48,.3)}
-  #recBtn.on .dot{border-radius:4px;animation:blink 1s infinite}
-  .choiceRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
-  .choiceBtn{border:2px solid var(--line);background:rgba(255,255,255,.06);color:#fff;border-radius:14px;padding:13px 10px;cursor:pointer;text-align:center;min-height:86px}
-  .choiceBtn .big{display:block;font-size:16px;font-weight:800;line-height:1.35;margin-bottom:4px}
-  .choiceBtn .small{display:block;font-size:11.5px;color:var(--dim);line-height:1.45}
-  .choiceBtn.sel{border-color:#37e08a;background:rgba(10,158,92,.22)}
-  #orbitStatus{font-size:12px;color:var(--accent);min-height:16px;margin-top:4px}
-  @media (max-width:560px){
-    .ctlGrid{display:none}
-    #card .sub{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-    .choiceBtn{min-height:72px;padding:10px 8px}
-    .choiceBtn .big{font-size:15px}
-    #cardInner{padding:15px}
-    #card .sub{font-size:12.5px;margin-bottom:9px}
-    #rcNote{font-size:11.5px;padding:8px 10px;margin-bottom:10px}
-    #startBtn{font-size:15px;min-height:48px}
-    #qualityBtn{min-height:48px;font-size:13px}
-    #card h1{font-size:22px}
-    .topItem.hideS{display:none}
-    #battTime{display:none}
+  .sliderRow b{width:46px;text-align:right;color:#fff}
+  #orbitStatus{font-size:12px;color:#8ff3ff;min-height:16px;margin-top:4px}
+  #rcNote{font-size:12.5px;color:#cfe8ff;background:rgba(40,90,160,.28);border:1px solid rgba(120,180,255,.45);border-radius:10px;padding:9px 12px;line-height:1.55;margin-top:10px}
+  #padStatus{font-weight:700;color:var(--warn)}
+  #padStatus.on{color:var(--green)}
+  .statRow{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+  .statRow span{border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 9px}
+  .statRow b{color:#fff}
+  #qualityBtn{width:100%;min-height:46px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;border-radius:11px;padding:11px 14px;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:8px}
+  .ctlGrid{display:grid;grid-template-columns:1fr;gap:5px;font-size:12.5px;line-height:1.5}
+  .ctlGrid b{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:0 6px;font-weight:600;white-space:nowrap}
+  .ctlGrid div{color:var(--dim)}
+  #galleryGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+  #galleryGrid figure{margin:0}
+  #galleryGrid img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+  #galleryGrid a{display:block;text-align:center;font-size:11.5px;color:#8ff3ff;margin-top:4px;text-decoration:none;font-weight:700}
+  /* end card */
+  #card{position:fixed;z-index:14;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,20,38,.45)}
+  #cardInner{background:rgba(6,26,48,.94);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:480px;width:100%;max-height:92dvh;overflow:auto;text-align:center}
+  #card h1{margin:0 0 6px;font-size:27px}
+  #card h1 span{color:var(--green)}
+  #card .sub{color:var(--dim);font-size:14px;margin:0 0 16px;line-height:1.6}
+  #startBtn{width:100%;min-height:52px;border:0;border-radius:13px;background:linear-gradient(135deg,#0a9e5c,#067a45);color:#fff;font-size:16px;font-weight:800;cursor:pointer;padding:13px 16px}
+  #errBox{position:fixed;z-index:50;left:12px;right:12px;top:70px;background:rgba(120,10,10,.92);border-radius:10px;padding:12px 14px;font-size:13px;display:none;white-space:pre-wrap}
+  /* ===== chhoto landscape phone ===== */
+  @media (orientation:landscape) and (max-height:480px){
+    .pill{padding:5px 10px;gap:7px;border-radius:13px}
+    .pill .val{font-size:16px}.pill .lab{font-size:10px}
+    #battPct{font-size:15px}#battBar{width:15px;height:23px}
+    #settingsBtn{width:44px;height:44px;border-radius:13px}
+    #compass{height:36px}
+    #mission{top:calc(50px + env(safe-area-inset-top,0px));font-size:10.5px}
+    #warn{top:calc(78px + env(safe-area-inset-top,0px))}
+    #mapWrap{top:calc(64px + env(safe-area-inset-top,0px))}
+    #gimbalWrap{top:calc(66px + env(safe-area-inset-top,0px))}
+    #sideBtns{top:calc(62px + env(safe-area-inset-top,0px))}
+    .flightBtn{height:56px;font-size:13px}
+    .flightBtn svg{width:22px;height:22px}
+    #quickRow{bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .quickPill{min-height:30px;font-size:11px}
+    #toast{bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .cornerPill{padding:4px 10px}.cornerPill .val{font-size:15px}
+    .stick{bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
-  @media (orientation:landscape) and (max-height:540px){
-    body.touch .stick{width:92px;height:92px;bottom:calc(48px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    body.touch #stickL{left:56px}
-    body.touch #stickR{right:12px}
-    body.touch #sideBtns{flex-direction:row;top:calc(46px + env(safe-area-inset-top,0px));transform:none;right:10px;gap:7px;align-items:center}
-    #gimbal{height:78px}
-    #compass{left:38%;width:150px}
-    #mission{max-width:38vw}
-    #menuBtns{top:calc(94px + env(safe-area-inset-top,0px))}
-    .panel{top:calc(142px + env(safe-area-inset-top,0px));max-height:52dvh}
-    #toast{bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:52vw}
-  }
-  @media (orientation:portrait) and (max-height:640px){
-    #gimbal{height:92px}
-    body.touch .stick{width:96px;height:96px;bottom:calc(62px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    #sideBtns{gap:7px}
+  /* ===== portrait phone: compact, rotate korle full horizontal view ===== */
+  @media (orientation:portrait){
+    #topbar{gap:6px;padding-left:8px;padding-right:8px;flex-wrap:wrap}
+    .pill{padding:5px 9px;gap:6px;border-radius:13px}
+    .pill .val{font-size:15px}.pill .lab{font-size:9.5px}
+    .pill .hideP{display:none}
+    #battPct{font-size:14px}#battBar{width:14px;height:21px}
+    #settingsBtn{width:42px;height:42px;border-radius:13px;margin-left:auto}
+    #compass{order:3;flex-basis:100%;max-width:none;height:36px;margin-top:4px}
+    #rotateHint{display:block;top:calc(112px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(6,32,58,.72);border:1px solid var(--cyan);color:#dff6ff;border-radius:99px;padding:5px 13px;font-size:12px;font-weight:700;white-space:nowrap;z-index:6}
+    #mission{top:calc(146px + env(safe-area-inset-top,0px));max-width:88vw}
+    #warn{top:calc(176px + env(safe-area-inset-top,0px))}
+    #mapWrap{top:calc(182px + env(safe-area-inset-top,0px));left:10px}
+    #gimbalWrap{top:calc(188px + env(safe-area-inset-top,0px));left:calc(18px + clamp(92px,19vmin,138px))}
+    #sideBtns{top:calc(182px + env(safe-area-inset-top,0px));right:10px}
+    .stick{width:104px;height:104px}
+    #stickL,#stickR{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #stickL{left:10px}#stickR{right:10px}
+    #centerBtns{bottom:calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:8px}
+    .flightBtn{width:104px;height:60px}
+    #quickRow{bottom:calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #toast{bottom:calc(276px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:88vw}
+    .cornerPill{padding:4px 10px}.cornerPill .val{font-size:15px}
   }
 </style>
 </head>
@@ -159,54 +195,38 @@
 <div id="errBox"></div>
 
 <div class="hud" id="topbar">
-  <button id="modeBadge" title="Flight mode bodlao (M)">N Mode</button>
-  <span class="topItem hideS"><span class="bars"><i></i><i></i><i></i><i></i></span> RC</span>
-  <span class="topItem hideS">GPS <b class="num" id="gpsN">18</b></span>
-  <span class="topItem"><span id="recDot"></span><span class="num" id="recTime">00:00</span></span>
-  <span class="topItem hideS num" id="resLbl">720p 30</span>
-  <span id="battWrap">
-    <span class="topItem num" id="battTime">--:--</span>
+  <div class="pill" id="altPill">
+    <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><ellipse cx="5" cy="4" rx="4.4" ry="1.6"/><ellipse cx="29" cy="4" rx="4.4" ry="1.6"/><ellipse cx="5" cy="20" rx="4.4" ry="1.6"/><ellipse cx="29" cy="20" rx="4.4" ry="1.6"/><path d="M7 6l6 4M27 6l-6 4M7 18l6-4M27 18l-6-4"/></g><rect x="12" y="9" width="10" height="6" rx="2.4" fill="#fff"/></svg>
+    <div><div class="lab">Altitude</div><div class="val num" id="tH">0<small> m</small></div></div>
+    <div class="div"></div>
+    <svg class="hideP" width="27" height="27" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 1 1 16 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 15l4.4-5.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1.8" fill="#fff"/></svg>
+    <div><div class="lab">Speed</div><div class="val num" id="tSpeed">0<small> km/h</small></div></div>
+  </div>
+  <canvas id="compass" width="440" height="52" aria-label="Compass"></canvas>
+  <div class="pill" id="battPill">
     <span id="battBar"><span id="battFill"></span></span>
     <b class="num" id="battPct">100%</b>
-  </span>
+    <div class="div"></div>
+    <svg class="hideP" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff"><rect x="10" y="10" width="4.6" height="4.6" rx="1" transform="rotate(45 12.3 12.3)"/><path d="M8.6 8.6 3 3l2.6-.6L7.4 4 9 2.4 9.6 5zM15.4 15.4 21 21l-2.6.6L16.6 20 15 21.6 14.4 19zM15.4 8.6 21 3l-.6 2.6L18.6 7.4 20.2 9 17.6 9.6zM8.6 15.4 3 21l.6-2.6L5.4 16.6 3.8 15l2.6-.6z"/></g></svg>
+    <div><div class="lab">GPS <b class="num" id="gpsN">18</b><span class="gpsBars"><i></i><i></i><i></i><i></i></span></div><div class="lab" style="color:#8ff3ff;font-weight:700">Ready</div></div>
+  </div>
+  <button id="settingsBtn" title="Settings — jayga, QuickShots, remote" aria-label="Settings kholo">
+    <svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+  </button>
 </div>
 
-<canvas class="hud" id="compass" width="240" height="26"></canvas>
-<div class="hud" id="mission" role="button" tabindex="0" aria-label="Mission — tap korle score dekhabe">🎯 <b id="missionTxt">Takeoff করো</b><span class="scoreLine num" id="scoreTxt">Score 0 · Ring 0/10</span></div>
+<div class="hud" id="rotateHint">📱 ফোনটা ঘুরিয়ে horizontal করো — পুরো view পাবে</div>
+<div class="hud" id="mission" role="button" tabindex="0" aria-label="Mission — tap korle score dekhabe">🎯 <b id="missionTxt">Take Off চাপলেই শুরু</b><span class="scoreLine num" id="scoreTxt">Score 0 · Ring 0/10</span></div>
 <div class="hud" id="warn"></div>
 <div class="hud" id="padHud" role="status"></div>
 
-<svg class="hud" id="cross" width="44" height="44" viewBox="0 0 44 44">
-  <circle cx="22" cy="22" r="3" fill="none" stroke="#fff" stroke-width="1.4"/>
-  <path d="M22 2v12M22 30v12M2 22h12M30 22h12" stroke="#fff" stroke-width="1.4"/>
+<svg class="hud" id="cross" viewBox="0 0 44 44" aria-hidden="true">
+  <circle cx="22" cy="22" r="7" fill="none" stroke="#fff" stroke-width="1.6"/>
+  <path d="M22 2v11M22 31v11M2 22h11M31 22h11" stroke="#fff" stroke-width="1.6"/>
 </svg>
 
-<div class="hud" id="mapWrap"><canvas id="minimap" width="140" height="140"></canvas><div class="cap">বাংলাদেশ ম্যাপ · 📍 জায়গা বদলাও</div></div>
-
-<div class="hud" id="telemetry">
-  <div class="tele"><div class="v num" id="tH">0.0<small> m</small></div><div class="k">Height</div></div>
-  <div class="tele"><div class="v num" id="tD">0<small> m</small></div><div class="k">Distance</div></div>
-  <div class="tele"><div class="v num" id="tHS">0.0<small> m/s</small></div><div class="k">H-Speed</div></div>
-  <div class="tele"><div class="v num" id="tVS">0.0<small> m/s</small></div><div class="k">V-Speed</div></div>
-</div>
-
-<div class="hud" id="sideBtns">
-  <button class="roundBtn" id="viewBtn" title="View bodlao: Camera / Drone / Top (C)" aria-label="VIEW — ekhon ক্যামেরা ভিউ, tap korle ড্রোন ভিউ">
-    <span class="vTop"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg></span>
-    <span id="viewLbl">ক্যামেরা</span>
-  </button>
-  <button class="roundBtn" id="shutter" title="Photo tolo (P)" aria-label="Photo tolo"><span class="core"></span></button>
-  <div class="sideLbl">Photo</div>
-  <button class="roundBtn" id="landBtn" title="Takeoff / Land (T)" aria-label="Takeoff ba Land">
-    <svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 10 12 14.5 16.5 10M4 19h16"/></svg>
-  </button>
-  <div class="sideLbl" id="landLbl">Land</div>
-  <button class="roundBtn" id="recBtn" title="Video record (V)" aria-label="Video record"><span class="dot"></span></button>
-  <div class="sideLbl" id="recLbl">REC</div>
-  <button class="roundBtn" id="orbitBtn" title="Orbit shot (O)" aria-label="Orbit shot">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M18.6 2.8v3.6h-3.6"/></svg>
-  </button>
-  <div class="sideLbl">Orbit</div>
+<div class="hud" id="mapWrap" title="বাংলাদেশ ম্যাপ — tap korle jayga bodlano jabe" role="button" aria-label="Minimap — tap korle jayga bodlao">
+  <canvas id="minimap" width="160" height="160"></canvas><span class="north">N</span>
 </div>
 
 <div id="gimbalWrap" aria-label="Gimbal">
@@ -218,17 +238,83 @@
   <span id="gimbalVal" class="num">-38°</span>
 </div>
 
-<div class="hud" id="menuBtns">
-  <button id="menuBtn" aria-label="Menu — jayga ar QuickShots">☰ মেনু</button>
-  <div id="menuDrop">
-    <button class="menuBtn" id="placeBtn">📍 জায়গা</button>
-    <button class="menuBtn" id="shotBtn">🎬 QuickShots</button>
-  </div>
+<div class="hud" id="sideBtns">
+  <button class="roundBtn" id="shutter" title="Photo tolo (P)" aria-label="Photo tolo">
+    <svg viewBox="0 0 24 24"><path d="M4 8h2.4l1.8-2.6h7.6L17.6 8H20a1.6 1.6 0 0 1 1.6 1.6v8.8A1.6 1.6 0 0 1 20 20H4a1.6 1.6 0 0 1-1.6-1.6V9.6A1.6 1.6 0 0 1 4 8z"/><circle cx="12" cy="13.6" r="3.6"/></svg>
+  </button>
+  <button class="roundBtn" id="recBtn" title="Video record (V)" aria-label="Video record shuru/ba bondho"><span class="dot"></span></button>
+  <button class="roundBtn" id="galleryBtn" title="Gallery — tola chhobi (G)" aria-label="Gallery kholo">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.6" cy="10" r="1.7"/><path d="M4 18l5.2-5.2 3.4 3.4 3-3L20 17.6"/></svg>
+  </button>
 </div>
-<div class="panel" id="placePanel"><h3>কোথায় উড়বে? ট্যাপ করলেই সেখানে যাবে</h3><div id="placeList"></div>
-  <p class="hint">বড় ম্যাপ: ঢাকা থেকে ব্রিজ পেরিয়ে নারায়ণগঞ্জ, সিলেটের পাহাড়, ঝর্ণা, চট্টগ্রাম বন্দর, সুন্দরবন আর কক্সবাজার — সব এক ম্যাপে। Sport mode-এ নিজে উড়েও যেতে পারো।</p></div>
-<div class="panel" id="shotPanel"><h3>🎬 Drone Shot Practice</h3>
-  <button class="shotBtn" data-shot="orbit">⭕ Orbit / POI — ল্যান্ডমার্ক ঘিরে ঘোরো (O)</button>
+
+<div class="stick" id="stickL" aria-label="Left joystick — upor-nich ar ghorano"><span class="arr u"></span><span class="arr d"></span><span class="arr l"></span><span class="arr r"></span><div class="knob"></div></div>
+<div class="stick" id="stickR" aria-label="Right joystick — samne-pichone ar dan-bam"><span class="arr u"></span><span class="arr d"></span><span class="arr l"></span><span class="arr r"></span><div class="knob"></div></div>
+
+<div class="hud cornerPill" id="distPill">
+  <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M2 20 9 7l4 6 3.4-4.6L24 20z" fill="#fff"/></svg>
+  <div><div class="lab">Distance</div><div class="val num" id="tD">0<small> m</small></div></div>
+</div>
+
+<div class="hud" id="quickRow">
+  <button class="quickPill" id="modeBadge" title="Flight mode bodlao (M)">N Mode</button>
+  <button class="quickPill" id="viewBtn" title="View bodlao: Drone / Top / Camera (C)" aria-label="VIEW — ekhon ড্রোন ভিউ, tap korle টপ ভিউ">
+    <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+    <span id="viewLbl">ড্রোন ভিউ</span>
+  </button>
+</div>
+
+<div class="hud" id="centerBtns">
+  <button class="flightBtn ready" id="takeoffBtn" title="Take Off (T)">
+    <svg viewBox="0 0 24 24"><path d="M12 15V4M7 8.5 12 3.5l5 5M4 19.5h16"/></svg>Take Off
+  </button>
+  <button class="flightBtn" id="landBtn" title="Land (T)" disabled>
+    <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M4 19.5h16"/></svg>Land
+  </button>
+  <button class="flightBtn" id="returnBtn" title="Return to Home (Home key)" disabled>
+    <svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10"/></svg>Return
+  </button>
+</div>
+
+<div class="hud cornerPill" id="flightPill">
+  <span id="recDot"></span>
+  <svg width="27" height="24" viewBox="0 0 27 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2.4" fill="none" stroke="#fff" stroke-width="2"/><path d="M17 10.5 25 6v12l-8-4.5z" fill="#fff"/></svg>
+  <div><div class="lab" id="flightLbl">Flight Time</div><div class="val num" id="recTime">00:00</div></div>
+</div>
+
+<div class="hud" id="toast"></div>
+
+<aside class="drawer" id="settingsPanel" aria-label="Settings">
+  <h2>⚙ Settings <button class="closeBtn" id="closeSettings" aria-label="Settings bondho">✕</button></h2>
+  <p class="hint">Bangladesh Drone Game — Jio Forhad। এক ম্যাপে ঢাকা, নারায়ণগঞ্জ, শহীদ মিনার, সিলেট, ঝর্ণা, চট্টগ্রাম বন্দর, সুন্দরবন আর কক্সবাজার।</p>
+
+  <h3>কীভাবে খেলবে?</h3>
+  <div class="segRow">
+    <button class="segBtn sel" id="choiceNoRemote">📱💻 রিমোট ছাড়া<small>Touch joystick / keyboard</small></button>
+    <button class="segBtn" id="choiceRemote">🎮 রিমোট দিয়ে<small>DJI RC-N3 / gamepad · Mode 2</small></button>
+  </div>
+  <div id="rcNote" style="display:none"><b>DJI RC-N3:</b> PC-তে free virtual-Xbox bridge দিয়ে connect করলে gamepad হিসেবে ধরা পড়বে — left stick throttle/yaw, right stick pitch/roll (Mode 2)। এই frame-এ browser gamepad block করলে standalone file-এ RC চলবে; ততক্ষণ keyboard/touch-এ খেলো।<br>Gamepad status: <span id="padStatus">connect হয় নাই</span></div>
+
+  <h3>Flight mode</h3>
+  <div class="segRow">
+    <button class="segBtn" data-mode="cine">C Cine<small>ধীর, smooth</small></button>
+    <button class="segBtn sel" data-mode="normal">N Normal<small>balanced</small></button>
+    <button class="segBtn" data-mode="sport">S Sport<small>fast!</small></button>
+  </div>
+
+  <h3>View</h3>
+  <div class="segRow">
+    <button class="segBtn sel" data-view="chase">🚁 ড্রোন<small>drone দেখা যাবে</small></button>
+    <button class="segBtn" data-view="fpv">📷 ক্যামেরা<small>FPV</small></button>
+    <button class="segBtn" data-view="top">⬇ টপ<small>উপর থেকে</small></button>
+  </div>
+
+  <h3>📍 কোথায় উড়বে? ট্যাপ করলেই সেখানে যাবে</h3>
+  <div id="placeList"></div>
+  <p class="hint">Sport mode-এ নিজে উড়েও এক জায়গা থেকে আরেক জায়গায় যেতে পারো — ব্রিজ পেরিয়ে নারায়ণগঞ্জ পর্যন্ত!</p>
+
+  <h3>🎬 QuickShots — Drone Shot Practice</h3>
+  <button class="shotBtn" id="orbitBtn">⭕ Orbit / POI — ল্যান্ডমার্ক ঘিরে ঘোরো (O)</button>
   <button class="shotBtn" data-shot="dronie">↩ Dronie — পিছিয়ে উপরে (1)</button>
   <button class="shotBtn" data-shot="rocket">🚀 Rocket — সোজা উপরে (2)</button>
   <button class="shotBtn" data-shot="circle">🔄 Circle — দ্রুত বৃত্ত (3)</button>
@@ -237,37 +323,42 @@
   <div class="sliderRow"><span>উচ্চতা</span><input id="orbHeight" type="range" min="-5" max="60" value="18"><b id="orbHeightV">18m</b></div>
   <div class="sliderRow"><span>গতি</span><input id="orbSpeed" type="range" min="3" max="18" value="8"><b id="orbSpeedV">8 m/s</b></div>
   <div id="orbitStatus"></div>
-  <p class="hint">Shot চলার সময় যেকোনো stick/key চাপলেই cancel হবে। কাছের ল্যান্ডমার্ক auto-select হয়। REC (V) চেপে ভিডিও, P চেপে ছবি নাও।</p></div>
+  <p class="hint">Shot চলার সময় যেকোনো stick/key চাপলেই cancel হবে। কাছের ল্যান্ডমার্ক auto-select হয়।</p>
 
-<div class="stick" id="stickL"><div class="knob"></div><div class="tag">UP/DOWN · GHORAO</div></div>
-<div class="stick" id="stickR"><div class="knob"></div><div class="tag">SAMNE · DAN/BAM</div></div>
+  <h3>Graphics</h3>
+  <div class="statRow">
+    <span>Video <b class="num" id="resLbl">720p 30</b></span>
+    <span>Battery time <b class="num" id="battTime">--:--</b></span>
+    <span>H-Speed <b class="num" id="tHS">0.0 m/s</b></span>
+    <span>V-Speed <b class="num" id="tVS">0.0 m/s</b></span>
+  </div>
+  <button id="qualityBtn" title="Graphics quality">Quality: Low (হালকা)</button>
 
-<div class="hud" id="toast"></div>
+  <h3>Controls</h3>
+  <div class="ctlGrid">
+    <div><b>বাম joystick</b> উপরে/নিচে · ঘোরানো (yaw)</div>
+    <div><b>ডান joystick</b> সামনে/পেছনে · ডান/বাম</div>
+    <div><b>W A S D</b> সামনে / পেছনে / ডান / বাম</div>
+    <div><b>Space / Shift</b> উপরে / নিচে · <b>Q / E</b> ঘোরানো</div>
+    <div><b>GIM slider / Z X / wheel</b> gimbal উপর-নিচ</div>
+    <div><b>C</b> view · <b>M</b> mode · <b>T</b> takeoff/land</div>
+    <div><b>P</b> ছবি · <b>V</b> ভিডিও REC · <b>G</b> gallery</div>
+    <div><b>O</b> orbit · <b>1/2/3</b> QuickShots · <b>Home</b> RTH</div>
+    <div><b>H</b> হর্ন 📯 · <b>Esc</b> panel বন্ধ</div>
+  </div>
+</aside>
+
+<aside class="drawer" id="galleryPanel" aria-label="Gallery">
+  <h2>🖼 Gallery <button class="closeBtn" id="closeGallery" aria-label="Gallery bondho">✕</button></h2>
+  <p class="hint" id="galleryHint">এখনো ছবি তোলা হয় নাই — ডানদিকের camera button চাপলেই ছবি এখানে আসবে, আর download-ও হবে। ল্যান্ডমার্কের দিকে তাকিয়ে তুললে +300 bonus!</p>
+  <div id="galleryGrid"></div>
+</aside>
 
 <div id="card">
   <div id="cardInner">
     <h1 id="cardTitle">Bangladesh <span>Drone</span> Game</h1>
-    <p class="sub" id="cardSub">এক বিশাল ম্যাপে পুরো বাংলাদেশ — ঢাকার জ্যাম আর মেট্রো, ব্রিজ পেরিয়ে নারায়ণগঞ্জ, শহীদ মিনার, সিলেটের পাহাড়-চা বাগান, ঝর্ণা, চট্টগ্রাম বন্দর, সুন্দরবনের জঙ্গল আর কক্সবাজার সি বিচ। Orbit shot, Dronie, ভিডিও রেকর্ডিং — আসল ড্রোন ফুটেজের প্র্যাকটিস এখানেই। একদম free, হালকা — পুরনো PC-তেও চলবে।</p>
-    <div class="choiceRow">
-      <button class="choiceBtn sel" id="choiceNoRemote"><span class="big">📱💻 রিমোট ছাড়া খেলো</span><span class="small">Phone-এ touch joystick, PC-তে keyboard — এখনই শুরু</span></button>
-      <button class="choiceBtn" id="choiceRemote"><span class="big">🎮 রিমোট দিয়ে খেলো</span><span class="small">DJI RC-N3 / যেকোনো gamepad — Mode 2 stick</span></button>
-    </div>
-    <div class="ctlGrid">
-      <div><b>W A S D</b> সামনে / পেছনে / ডান / বাম</div>
-      <div><b>Space / Shift</b> উপরে / নিচে</div>
-      <div><b>Q / E</b> ঘোরানো (yaw) · <b>Z / X</b> gimbal</div>
-      <div><b>C / VIEW</b> ক্যামেরা → ড্রোন → টপ ভিউ</div>
-      <div><b>O</b> orbit shot · <b>1/2/3</b> QuickShots</div>
-      <div><b>P</b> ছবি · <b>V</b> ভিডিও REC · <b>T</b> land</div>
-      <div><b>M</b> Cine / Normal / Sport mode</div>
-      <div><b>📍 জায়গা</b> শহর বদলাও · <b>H</b> হর্ন 📯</div>
-      <div><b>📱 GIM</b> বামদিকের সরু slider টানো</div>
-    </div>
-    <div id="rcNote" style="display:none"><b>DJI RC-N3:</b> PC-তে free virtual-Xbox bridge দিয়ে connect করলে gamepad হিসেবে ধরা পড়বে — left stick throttle/yaw, right stick pitch/roll (Mode 2)। এই frame-এ browser gamepad block করলে standalone file-এ RC চলবে; ততক্ষণ keyboard/touch-এ খেলো।<br>Gamepad status: <span id="padStatus">connect হয় নাই</span></div>
-    <div class="rowBtns">
-      <button id="startBtn">▶ রিমোট ছাড়া Takeoff করো</button>
-      <button id="qualityBtn" title="Graphics quality">Quality: Low (হালকা)</button>
-    </div>
+    <p class="sub" id="cardSub">আবার উড়তে চাইলে নিচের button চাপো।</p>
+    <button id="startBtn">↻ আবার উড়া শুরু করো</button>
   </div>
 </div>
 
@@ -310,7 +401,7 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('scene').appendChild(renderer.domElement);
 
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xc9d9e4,430,1900); /* horizon haze — zone pop fog-er vitore lukay */
+scene.fog=new THREE.Fog(0xcfe6f4,430,1900); /* horizon haze — zone pop fog-er vitore lukay */
 var camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,0.6,3400); /* near barano: ground/road z-fighting blink kome */
 
 /* ---- Dhaka daytime sky (camera-r sathe chole, tai kokhono clip/blink kore na) ---- */
@@ -318,8 +409,8 @@ var skyGroup=new THREE.Group();scene.add(skyGroup);
 (function(){
   var c=document.createElement('canvas');c.width=16;c.height=256;
   var g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
-  gr.addColorStop(0,'#3e7cb4');gr.addColorStop(0.3,'#79aed2');gr.addColorStop(0.47,'#c3d9e6');
-  gr.addColorStop(0.535,'#f0e2c2');gr.addColorStop(0.58,'#c9c2ae');gr.addColorStop(1,'#8a8676');
+  gr.addColorStop(0,'#064a8f');gr.addColorStop(0.25,'#0f74c4');gr.addColorStop(0.42,'#4aa8e2');gr.addColorStop(0.5,'#bfe6fa');
+  gr.addColorStop(0.535,'#eaf6ff');gr.addColorStop(0.58,'#c9c2ae');gr.addColorStop(1,'#8a8676');
   g.fillStyle=gr;g.fillRect(0,0,16,256);
   var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   var dome=new THREE.Mesh(new THREE.SphereGeometry(2400,24,16),
@@ -437,7 +528,7 @@ function canvasTex(w,h,draw){
   var ground=new THREE.Mesh(new THREE.PlaneGeometry(CITY,CITY),groundMat);
   ground.rotation.x=-Math.PI/2;ground.position.y=0.02;scene.add(ground);
   /* Hatirjheel-style lake to the east */
-  var lake=new THREE.Mesh(new THREE.PlaneGeometry(150,1500),waterMat(0x2b7d92,4,36));
+  var lake=new THREE.Mesh(new THREE.PlaneGeometry(150,1500),waterMat(0x0f5d8a,4,36));
   lake.rotation.x=-Math.PI/2;lake.position.set(HALF+95,-0.1,0);scene.add(lake);
   var prom=new THREE.Mesh(new THREE.PlaneGeometry(9,1500),lam(0xb9a888));
   prom.rotation.x=-Math.PI/2;prom.position.set(HALF+16,0.02,0);scene.add(prom);
@@ -489,7 +580,7 @@ var facadeDefs=[
 
 var roofList=[],tankList=[],stairList=[],treePos=[],signSpots=[],awningList=[];
 var mosquePos={x:-92,z:-92};
-var home={x:-23,z:115}; /* avenue intersection, metro crossing ahead to the east */
+var home={x:223,z:115}; /* Hatirjheel lake promenade — samne lake, bridge ar sobuj par */
 
 for(var gx=0;gx<GRID;gx++)for(var gz=0;gz<GRID;gz++){
   var cx=-HALF+PITCH*(gx+0.5),cz=-HALF+PITCH*(gz+0.5);
@@ -946,7 +1037,7 @@ function placeLabel(parent,text,x,y,z,w,bg){
     g.fillText(text,320,66);
   });
   var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-  sp.scale.set(w*0.62,w*0.124,1);sp.position.set(x,y,z);parent.add(sp);return sp;
+  sp.scale.set(w*0.44,w*0.088,1);sp.position.set(x,y,z);parent.add(sp);return sp;
 }
 function flatPlane(parent,w,d,color,x,z,y,ry,emissive){
   var isWater=(color===0x2e7d8c||color===0x1e6f9e||color===0x2e9db8);
@@ -1042,7 +1133,7 @@ function smallHouses(parent,cx,cz,n,spread,baseY){
 /* connecting roads + big river + sea */
 (function(){
   var g=zoneGroup(0,0);zoneGroups.pop(); /* always visible */
-  flatPlane(g,150,2400,0x2e7d8c,455,0,-0.1,0,0x14424e);          /* Buriganga river */
+  flatPlane(g,150,2400,0x146a94,455,0,-0.1,0,0x0a3d5c);          /* Buriganga river */
   flatPlane(g,10,2400,0xb9a888,375,0,0.02);flatPlane(g,10,2400,0xb9a888,535,0,0.02);
   flatPlane(g,900,2600,0x1e6f9e,1330,0,-0.15,0,0x0d3d5c);        /* Bay of Bengal */
   roadStrip(g,0,0,620,0,13);roadStrip(g,620,0,720,-680,11);roadStrip(g,620,0,700,700,11);
@@ -1394,20 +1485,36 @@ scene.traverse(function(o){
   }
 });
 
+/* lake-er duipare sobuj par, gachh ar chhoto bari — reference landscape */
+(function(){
+  var g=zoneGroup(0,0);zoneGroups.pop(); /* always visible */
+  flatPlane(g,26,1500,0x4d8a3c,HALF+2,0,0.03);          /* west green bank */
+  flatPlane(g,120,900,0x5d9a44,600,320,0.015);          /* east fields */
+  flatPlane(g,120,700,0x548c3e,600,-380,0.015);
+  var pts=[];
+  for(var i=0;i<90;i++){var z=rr(-420,420);if(Math.abs(z)<16)continue;
+    pts.push([HALF+rr(-6,8),z,rr(0.9,1.6),0]);}
+  for(var j=0;j<70;j++)pts.push([rr(545,665),rr(-560,560),rr(0.9,1.7),0]);
+  treeCluster(g,pts);
+  smallHouses(g,610,330,12,85,0);
+  smallHouses(g,610,-390,10,80,0);
+})();
+
 /* drone model, nose = +Z local */
 var drone=new THREE.Group(),props=[];
 (function(){
-  var shell=lam(0xe9ecf1),dark=lam(0x2b3038);
+  var shell=lam(0x9aa3ad),dark=lam(0x3a4048);
   var body=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10),shell);
   body.scale.set(1,0.55,1.5);drone.add(body);
-  box(drone,0.5,0.16,0.9,dark,0,0.2,0);
+  box(drone,0.52,0.15,0.95,lam(0x7d858f),0,0.2,0);
+  box(drone,0.62,0.1,0.5,dark,0,-0.16,-0.28);
   [-0.16,0.16].forEach(function(x){
     var eye=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),dark);
     eye.position.set(x,0.02,0.6);drone.add(eye);
   });
   var gim=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),dark);
   gim.position.set(0,-0.2,0.55);drone.add(gim);
-  var lens=new THREE.Mesh(new THREE.CircleGeometry(0.09,12),new THREE.MeshBasicMaterial({color:0x37e0c8}));
+  var lens=new THREE.Mesh(new THREE.CircleGeometry(0.07,12),new THREE.MeshBasicMaterial({color:0x1a3a5c}));
   lens.position.set(0,-0.2,0.71);drone.add(lens);
   [[-0.62,0.55],[0.62,0.55],[-0.62,-0.55],[0.62,-0.55]].forEach(function(p){
     var arm=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.85,6),shell);
@@ -1421,7 +1528,7 @@ var drone=new THREE.Group(),props=[];
     disc.rotation.x=-Math.PI/2;disc.position.set(p[0],0.27,p[1]);drone.add(disc);
     var blade=box(drone,0.8,0.015,0.07,dark,p[0],0.28,p[1]);props.push(blade);
     var led=new THREE.Mesh(new THREE.SphereGeometry(0.055,6,5),
-      new THREE.MeshBasicMaterial({color:p[1]>0?0x37e08a:0xff4040}));
+      new THREE.MeshBasicMaterial({color:p[1]>0?0x2dff6a:0xff4040}));
     led.position.set(p[0],0.02,p[1]);drone.add(led);
     var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.34,5),dark);
     leg.position.set(p[0]*0.7,-0.3,p[1]*0.7);drone.add(leg);
@@ -1434,7 +1541,7 @@ var ringGlow=new THREE.Mesh(new THREE.TorusGeometry(6,0.95,10,36),
   new THREE.MeshBasicMaterial({color:0x00c8a8,transparent:true,opacity:0.18,depthWrite:false}));
 scene.add(ring);scene.add(ringGlow);
 
-var S={started:false,flying:false,auto:null,view:'fpv',mode:'normal',shot:null,photoSet:{},remote:false,
+var S={started:false,flying:false,auto:null,view:'chase',mode:'normal',shot:null,photoSet:{},remote:false,
   pos:new THREE.Vector3(home.x,0.55,home.z),vel:new THREE.Vector3(),
   yaw:Math.PI/2,tiltP:0,tiltR:0,gimbal:-38,
   battery:100,score:0,rings:0,ringGoal:10,time:0,
@@ -1473,6 +1580,8 @@ addEventListener('keydown',function(e){
   if(e.code==='BracketRight')adjustOrbit('radius',6);
   if(e.code==='Comma')adjustOrbit('height',-5);
   if(e.code==='Period')adjustOrbit('height',5);
+  if(e.code==='KeyG')toggleGallery();
+  if(e.code==='Escape')closePanels();
   if(e.code==='Enter'&&!S.started)startGame();
 });
 addEventListener('keyup',function(e){keys[e.code]=false;});
@@ -1487,7 +1596,7 @@ addEventListener('touchstart',function(){document.body.classList.add('touch');},
 function makeStick(id,out){
   var el=$(id),knob=el.querySelector('.knob'),pid=null;
   function move(e){
-    var r=el.getBoundingClientRect(),max=r.width/2-14;
+    var r=el.getBoundingClientRect(),max=Math.max(18,r.width/2-30);
     var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
     var len=Math.sqrt(dx*dx+dy*dy);
     if(len>max){dx*=max/len;dy*=max/len;}
@@ -1639,23 +1748,28 @@ function userGimbal(v){ /* haate gimbal dhorle auto shot-er gimbal fight bondho 
 })();
 setGimbal(S.gimbal);
 
-var VIEW_NAMES={fpv:'ক্যামেরা',chase:'ড্রোন',top:'টপ'};
-var VIEW_FULL={fpv:'ক্যামেরা ভিউ',chase:'ড্রোন ভিউ',top:'টপ ভিউ'};
-var VIEW_NEXT={fpv:'ড্রোন ভিউ',chase:'টপ ভিউ',top:'ক্যামেরা ভিউ'};
-function toggleView(){
-  if(!S.started)return;
-  S.view=S.view==='fpv'?'chase':(S.view==='chase'?'top':'fpv');
-  $('viewLbl').textContent=VIEW_NAMES[S.view];
-  $('viewBtn').setAttribute('aria-label','VIEW — ekhon '+VIEW_FULL[S.view]+', tap korle '+VIEW_NEXT[S.view]);
-  if(S.view!=='fpv'){ /* camera ekbare drone-er pichone bosao — tap-er sathe sathei drone frame-e */
+var VIEW_NAMES={fpv:'ক্যামেরা ভিউ',chase:'ড্রোন ভিউ',top:'টপ ভিউ'};
+var VIEW_NEXT={chase:'টপ ভিউ',top:'ক্যামেরা ভিউ',fpv:'ড্রোন ভিউ'};
+function setView(v,announce){
+  S.view=v;
+  $('viewLbl').textContent=VIEW_NAMES[v];
+  $('viewBtn').setAttribute('aria-label','VIEW — ekhon '+VIEW_NAMES[v]+', tap korle '+VIEW_NEXT[v]);
+  document.querySelectorAll('[data-view]').forEach(function(b){
+    b.classList.toggle('sel',b.getAttribute('data-view')===v);
+  });
+  if(S.started&&v!=='fpv'){ /* camera ekbare drone-er pichone bosao — tap-er sathe sathei drone frame-e */
     drone.visible=true;
-    var d=S.view==='top'?4:(innerWidth<innerHeight?8.6:7.4);
-    var h=S.view==='top'?38:(innerWidth<innerHeight?3.4:3.0);
+    var d=v==='top'?4:(innerWidth<innerHeight?8.6:7.0);
+    var h=v==='top'?38:(innerWidth<innerHeight?3.4:2.7);
     camPos.set(S.pos.x-Math.sin(S.yaw)*d,S.pos.y+h,S.pos.z-Math.cos(S.yaw)*d);
     camera.position.copy(camPos);
   }
-  toast(S.view==='fpv'?'📷 ক্যামেরা ভিউ':S.view==='chase'?'🚁 ড্রোন ভিউ':'⬇ টপ ভিউ');
+  if(announce)toast(v==='fpv'?'📷 ক্যামেরা ভিউ':v==='chase'?'🚁 ড্রোন ভিউ':'⬇ টপ ভিউ');
   snapRenderState();
+}
+function toggleView(){
+  if(!S.started)return;
+  setView(S.view==='chase'?'top':(S.view==='top'?'fpv':'chase'),true);
 }
 var MODES={
   cine:{label:'C Mode',name:'Cine',speed:9,climb:3.5,yaw:0.85,accel:1.15,tilt:0.2,drain:0.8},
@@ -1664,23 +1778,52 @@ var MODES={
 };
 function setMode(m){
   S.mode=m;var b=$('modeBadge');
-  b.textContent=MODES[m].label;b.className=m==='normal'?'':m;
+  b.textContent=MODES[m].label;b.className='quickPill'+(m==='normal'?'':' '+m);
+  document.querySelectorAll('[data-mode]').forEach(function(x){
+    x.classList.toggle('sel',x.getAttribute('data-mode')===m);
+  });
 }
 function toggleMode(){
   if(!S.started)return;
   setMode(S.mode==='cine'?'normal':(S.mode==='normal'?'sport':'cine'));
   toast(MODES[S.mode].name+' mode'+(S.mode==='cine'?' — ধীর, smooth cinematic':S.mode==='sport'?' — fast! Battery তাড়াতাড়ি শেষ হবে':' — balanced'));
 }
+function syncFlightBtns(){
+  var flying=S.flying,auto=!!S.auto;
+  $('takeoffBtn').disabled=flying||auto;
+  $('takeoffBtn').classList.toggle('ready',!S.started||(!flying&&!auto));
+  $('landBtn').disabled=!flying||S.auto==='land';
+  $('returnBtn').disabled=!flying||auto;
+}
 function toggleLand(){
   if(!S.started||S.over)return;
   if(S.flying){S.auto='land';toast('Landing...');}
-  else if(S.battery>3){S.auto='takeoff';S.flying=true;$('landLbl').textContent='Land';toast('Takeoff!');updateMission();}
+  else if(S.battery>3){S.auto='takeoff';S.flying=true;toast('Takeoff!');updateMission();}
+  syncFlightBtns();
 }
 $('viewBtn').addEventListener('click',toggleView);
 $('modeBadge').addEventListener('click',toggleMode);
-$('landBtn').addEventListener('click',toggleLand);
+$('takeoffBtn').addEventListener('click',function(){
+  if(!S.started||S.over){startGame();return;}
+  if(!S.flying)toggleLand();
+});
+$('landBtn').addEventListener('click',function(){if(S.flying&&S.auto!=='land')toggleLand();});
+$('returnBtn').addEventListener('click',function(){startShot('rth');});
 $('shutter').addEventListener('click',takePhoto);
 
+var galleryPhotos=[];
+function renderGallery(){
+  var grid=$('galleryGrid');grid.innerHTML='';
+  $('galleryHint').textContent=galleryPhotos.length?
+    'তোমার তোলা ছবি — download button-e chap dile save hobe.':
+    'এখনো ছবি তোলা হয় নাই — ডানদিকের camera button চাপলেই ছবি এখানে আসবে, আর download-ও হবে। ল্যান্ডমার্কের দিকে তাকিয়ে তুললে +300 bonus!';
+  galleryPhotos.forEach(function(url,i){
+    var fig=document.createElement('figure');
+    var img=document.createElement('img');img.src=url;img.alt='Drone photo '+(i+1);
+    var a=document.createElement('a');a.href=url;a.download='bangladesh-drone-photo.png';a.textContent='⬇ Download';
+    fig.appendChild(img);fig.appendChild(a);grid.appendChild(fig);
+  });
+}
 function takePhoto(){
   if(!S.started||!S.flying)return;
   beep(1250,0.12);
@@ -1700,9 +1843,12 @@ function takePhoto(){
   else toast('ছবি save হইলো — ল্যান্ডমার্কের দিকে তাকিয়ে তুললে +300');
   try{
     renderer.render(scene,camera);
+    var url=renderer.domElement.toDataURL('image/png');
+    galleryPhotos.unshift(url);
+    if(galleryPhotos.length>12)galleryPhotos.pop();
+    renderGallery();
     var a=document.createElement('a');
-    a.href=renderer.domElement.toDataURL('image/png');
-    a.download='bangladesh-drone-photo.png';a.click();
+    a.href=url;a.download='bangladesh-drone-photo.png';a.click();
   }catch(e){}
   updateMission();
 }
@@ -1715,7 +1861,7 @@ function showMission(){
 function updateMission(){
   var photos=Object.keys(S.photoSet).length;
   $('scoreTxt').textContent='Score '+S.score+' · Ring '+S.rings+'/'+S.ringGoal+' · Photo '+photos+'/'+LANDMARKS.length;
-  $('missionTxt').textContent=!S.flying?'Takeoff করো':
+  $('missionTxt').textContent=!S.started?'Take Off চাপলেই শুরু — ⚙ Settings-এ জায়গা বদলাও':!S.flying?'Takeoff করো':
     (S.rings>=S.ringGoal?'Mission complete!':'⭕ '+(S.ringPlace||'ঢাকা'));
   showMission();
 }
@@ -1725,29 +1871,46 @@ $('mission').addEventListener('click',function(){
 
 var compass=$('compass').getContext('2d');
 function drawCompass(){
-  var w=240,h=26;compass.clearRect(0,0,w,h);
-  compass.fillStyle='rgba(10,14,22,.45)';compass.fillRect(0,0,w,h);
+  var w=440,h=52;compass.clearRect(0,0,w,h);
   var heading=((180-S.yaw*180/Math.PI)%360+360)%360;
-  compass.font='bold 11px system-ui';compass.textAlign='center';
-  var names={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'};
-  for(var d=-60;d<=60;d+=15){
-    var deg=((Math.round((heading+d)/15)*15)%360+360)%360;
-    var off=((deg-heading+540)%360)-180,x=w/2+off*1.8;
-    if(x<4||x>w-4)continue;
-    if(names[deg]){compass.fillStyle=deg===0?'#ff8a7a':'#fff';compass.fillText(names[deg],x,17);}
-    else{compass.fillStyle='rgba(255,255,255,.6)';compass.fillRect(x,9,1.5,8);}
+  compass.textAlign='center';compass.textBaseline='middle';
+  compass.fillStyle='rgba(6,32,58,.35)';
+  compass.beginPath();
+  if(compass.roundRect)compass.roundRect(6,14,w-12,34,10);else compass.rect(6,14,w-12,34);
+  compass.fill();
+  var names={0:'N',90:'E',180:'S',270:'W'};
+  for(var d=-170;d<=170;d+=5){
+    var deg=((Math.round((heading+d)/5)*5)%360+360)%360;
+    var off=((deg-heading+540)%360)-180,x=w/2+off*1.12;
+    if(x<12||x>w-12)continue;
+    if(names[deg]!==undefined){
+      compass.font='800 21px system-ui';
+      compass.fillStyle=deg===0?'#ffffff':'#cfeaff';
+      compass.fillText(names[deg],x,33);
+    }else if(deg%15===0){
+      compass.fillStyle='rgba(255,255,255,.85)';compass.fillRect(x-1,20,2,11);
+    }else{
+      compass.fillStyle='rgba(255,255,255,.5)';compass.fillRect(x-0.75,24,1.5,7);
+    }
   }
-  compass.fillStyle='#37e0c8';
-  compass.beginPath();compass.moveTo(w/2-5,0);compass.lineTo(w/2+5,0);compass.lineTo(w/2,7);compass.fill();
+  /* holud arrow, majhkhane */
+  compass.fillStyle='#ffe600';
+  compass.beginPath();
+  compass.moveTo(w/2,1);compass.lineTo(w/2-8,14);compass.lineTo(w/2+8,14);
+  compass.closePath();compass.fill();
+  compass.fillRect(w/2-1,14,2,8);
 }
 var minimap=$('minimap').getContext('2d');
 function drawMinimap(){
-  var s=140;minimap.clearRect(0,0,s,s);
-  minimap.fillStyle='#44663e';minimap.fillRect(0,0,s,s);
+  var s=160;minimap.clearRect(0,0,s,s);
+  minimap.fillStyle='#3f7a34';minimap.fillRect(0,0,s,s);
+  minimap.fillStyle='#4d8a3c';
+  for(var gi=0;gi<26;gi++){minimap.beginPath();minimap.arc((gi*53)%s,(gi*97)%s,14+(gi%4)*6,0,7);minimap.fill();}
   function mx(x){return(x+1050)/2200*s;}
   function mz(z){return(z+1050)/2200*s;}
-  minimap.fillStyle='#1e6f9e';minimap.fillRect(mx(880),0,s-mx(880),s);   /* sea */
-  minimap.fillStyle='#2e7d8c';minimap.fillRect(mx(380),0,mx(530)-mx(380),s); /* river */
+  minimap.fillStyle='#1e8fc4';minimap.fillRect(mx(880),0,s-mx(880),s);   /* sea */
+  minimap.fillRect(mx(227),mz(-420),mx(377)-mx(227),mz(420)-mz(-420)); /* Hatirjheel lake */
+  minimap.fillStyle='#2a9dc9';minimap.fillRect(mx(380),0,mx(530)-mx(380),s); /* river */
   minimap.strokeStyle='rgba(255,255,255,.35)';minimap.lineWidth=1;
   minimap.beginPath();
   ZONES.forEach(function(z){minimap.moveTo(mx(0),mz(0));minimap.lineTo(mx(z.x),mz(z.z));});
@@ -1765,7 +1928,7 @@ function drawMinimap(){
   minimap.fillText('H',mx(home.x),mz(home.z)+3);
   minimap.save();minimap.translate(mx(S.pos.x),mz(S.pos.z));minimap.rotate(Math.PI-S.yaw);
   minimap.fillStyle='#fff';minimap.beginPath();
-  minimap.moveTo(0,-7);minimap.lineTo(4.5,5);minimap.lineTo(-4.5,5);minimap.closePath();minimap.fill();
+  minimap.moveTo(0,-10);minimap.lineTo(6.5,7);minimap.lineTo(-6.5,7);minimap.closePath();minimap.fill();
   minimap.restore();
 }
 var hudTick=0;
@@ -1774,16 +1937,19 @@ function updateHUD(dt){
   var h=Math.max(0,S.pos.y-0.55);
   var dist=Math.sqrt(Math.pow(S.pos.x-home.x,2)+Math.pow(S.pos.z-home.z,2));
   var hs=Math.sqrt(S.vel.x*S.vel.x+S.vel.z*S.vel.z);
-  $('tH').innerHTML=h.toFixed(1)+'<small> m</small>';
+  $('tH').innerHTML=Math.round(h)+'<small> m</small>';
+  $('tSpeed').innerHTML=Math.round(hs*3.6)+'<small> km/h</small>';
   $('tD').innerHTML=Math.round(dist)+'<small> m</small>';
-  $('tHS').innerHTML=hs.toFixed(1)+'<small> m/s</small>';
-  $('tVS').innerHTML=S.vel.y.toFixed(1)+'<small> m/s</small>';
+  $('tHS').textContent=hs.toFixed(1)+' m/s';
+  $('tVS').textContent=S.vel.y.toFixed(1)+' m/s';
   $('battPct').textContent=Math.round(S.battery)+'%';
   var f=$('battFill');
-  f.style.width='calc('+S.battery+'% - 3px)';
+  f.style.height='calc('+S.battery+'% - 3px)';
   f.classList.toggle('low',S.battery<25);
   $('battTime').textContent=fmtTime(S.battery/100*600);
-  $('recTime').textContent=recState.on?('REC '+fmtTime(recState.t)):fmtTime(S.time);
+  $('recTime').textContent=recState.on?fmtTime(recState.t):fmtTime(S.time);
+  $('flightLbl').textContent=recState.on?'REC':'Flight Time';
+  $('recDot').style.display=recState.on?'block':'none';
   $('gpsN').textContent=16+Math.round(Math.sin(S.time*0.3)*2+2);
   var warn=$('warn');
   if(S.battery<25&&S.flying){warn.style.display='block';warn.textContent='⚠ Battery কম — land করো';}
@@ -1887,7 +2053,7 @@ function handleShot(dt,inp,maxSpeed,maxClimb){
       desired.x=home.x;desired.z=home.z;desired.y=0.6;shotSpeed=7;
       if(S.pos.y<1.6){
         S.shot=null;S.flying=false;S.vel.set(0,0,0);
-        $('landLbl').textContent='Takeoff';$('orbitStatus').textContent='';
+        syncFlightBtns();$('orbitStatus').textContent='';
         toast('🏠 RTH complete — Home-এ land হইলো ✓');updateMission();return;
       }
     }
@@ -1933,7 +2099,7 @@ function toggleRecord(){
   recState.rec.ondataavailable=function(e){if(e.data&&e.data.size)recState.chunks.push(e.data);};
   recState.rec.onstop=function(){
     recState.on=false;
-    $('recBtn').className='roundBtn';$('recLbl').textContent='REC';
+    $('recBtn').classList.remove('on');
     var type=recState.rec.mimeType||'video/webm';
     var blob=new Blob(recState.chunks,{type:type});
     var a=document.createElement('a');
@@ -1944,7 +2110,7 @@ function toggleRecord(){
     toast('🎬 ভিডিও save হইলো — download folder দেখো');
   };
   recState.rec.start(500);
-  $('recBtn').className='roundBtn on';$('recLbl').textContent='STOP';
+  $('recBtn').classList.add('on');
   beep(740,0.12);
   toast('🔴 REC চলছে — আবার V চাপলে ভিডিও download হবে');
 }
@@ -1967,25 +2133,43 @@ function teleport(i){
   S.pos.set(z.sx,z.y,z.sz);S.vel.set(0,0,0);
   S.yaw=Math.atan2(z.tx-z.sx,z.tz-z.sz);
   S.flying=true;S.auto=null;
-  $('landLbl').textContent='Land';
-  $('placePanel').className='panel';
+  syncFlightBtns();
+  closePanels();
   setGimbal(-30);snapRenderState();
   camPos.set(S.pos.x-Math.sin(S.yaw)*8,S.pos.y+3.4,S.pos.z-Math.cos(S.yaw)*8);
   toast('📍 '+z.name+' — এখন এখানে উড়ছো');
   updateMission();
 }
-$('menuBtn').addEventListener('click',function(){
-  $('menuDrop').classList.toggle('open');
+function closePanels(){
+  $('settingsPanel').classList.remove('open');
+  $('galleryPanel').classList.remove('open');
+}
+function toggleSettings(){
+  var open=$('settingsPanel').classList.contains('open');
+  closePanels();
+  if(!open)$('settingsPanel').classList.add('open');
+}
+function toggleGallery(){
+  var open=$('galleryPanel').classList.contains('open');
+  closePanels();
+  if(!open)$('galleryPanel').classList.add('open');
+}
+$('settingsBtn').addEventListener('click',toggleSettings);
+$('closeSettings').addEventListener('click',closePanels);
+$('galleryBtn').addEventListener('click',toggleGallery);
+$('closeGallery').addEventListener('click',closePanels);
+$('mapWrap').addEventListener('click',function(){
+  closePanels();$('settingsPanel').classList.add('open');
+  toast('📍 নিচের list থেকে জায়গা বেছে নাও');
 });
-$('placeBtn').addEventListener('click',function(){
-  $('menuDrop').classList.remove('open');
-  $('shotPanel').className='panel';
-  $('placePanel').className=$('placePanel').className==='panel open'?'panel':'panel open';
+document.querySelectorAll('[data-mode]').forEach(function(b){
+  b.addEventListener('click',function(){
+    setMode(b.getAttribute('data-mode'));
+    toast(MODES[S.mode].name+' mode'+(S.mode==='cine'?' — ধীর, smooth cinematic':S.mode==='sport'?' — fast! Battery তাড়াতাড়ি শেষ হবে':' — balanced'));
+  });
 });
-$('shotBtn').addEventListener('click',function(){
-  $('menuDrop').classList.remove('open');
-  $('placePanel').className='panel';
-  $('shotPanel').className=$('shotPanel').className==='panel open'?'panel':'panel open';
+document.querySelectorAll('[data-view]').forEach(function(b){
+  b.addEventListener('click',function(){setView(b.getAttribute('data-view'),true);});
 });
 syncOrbitUI();
 
@@ -1998,19 +2182,21 @@ function startGame(){
     placeRing();
   }
   S.started=true;S.flying=true;S.auto='takeoff';snapRenderState();
-  $('card').style.display='none';
-  $('landLbl').textContent='Land';
+  $('card').style.display='none';closePanels();
+  camPos.set(S.pos.x-Math.sin(S.yaw)*7,S.pos.y+2.7,S.pos.z-Math.cos(S.yaw)*7);
+  syncFlightBtns();
   updateMission();
+  syncFlightBtns();
   toast(S.remote?'Takeoff! Remote stick দিয়ে উড়ো':
-    (document.body.classList.contains('touch')?'Takeoff! বামদিকের GIM slider-এ camera উপর-নিচ':'Takeoff! ☰ মেনুতে জায়গা বদলাও, O = orbit'));
+    (document.body.classList.contains('touch')?'Takeoff! বাম joystick উপর-নিচ, ডান joystick সামনে-পেছনে':'Takeoff! W A S D দিয়ে উড়ো, ⚙ Settings-এ জায়গা বদলাও'));
 }
 $('startBtn').addEventListener('click',startGame);
 function selectRemote(remote){
   S.remote=remote;
-  $('choiceNoRemote').className='choiceBtn'+(remote?'':' sel');
-  $('choiceRemote').className='choiceBtn'+(remote?' sel':'');
+  $('choiceNoRemote').className='segBtn'+(remote?'':' sel');
+  $('choiceRemote').className='segBtn'+(remote?' sel':'');
   $('rcNote').style.display=remote?'block':'none';
-  if(!S.over)$('startBtn').textContent=remote?'▶ রিমোট দিয়ে Takeoff করো':'▶ রিমোট ছাড়া Takeoff করো';
+  if(S.remote&&!S.started)toast('🎮 Remote mode — RC-N3 connect করো, তারপর Take Off');
 }
 $('choiceNoRemote').addEventListener('click',function(){selectRemote(false);});
 $('choiceRemote').addEventListener('click',function(){selectRemote(true);});
@@ -2030,7 +2216,7 @@ function endGame(title,sub){
   $('cardTitle').innerHTML=title;
   $('cardSub').textContent=sub;
   $('startBtn').textContent='↻ আবার উড়া শুরু করো';
-  $('card').style.display='flex';
+  $('card').style.display='flex';syncFlightBtns();
   updateMission();
 }
 
@@ -2085,7 +2271,7 @@ function step(dt){
     inp.throttle=-0.55;inp.pitch=0;inp.roll=0;
     if(S.pos.y<=0.62){
       S.auto=null;S.flying=false;S.vel.set(0,0,0);
-      $('landLbl').textContent='Takeoff';
+      syncFlightBtns();
       toast('Land হইছে ✓ Battery charge হচ্ছে');updateMission();
       if(S.battery<=0&&!S.over)
         endGame('Battery <span>শেষ!</span>','Score '+S.score+' · Ring '+S.rings+'/'+S.ringGoal+' · Time '+fmtTime(S.time)+'। আবার try করো — battery বুঝে উড়ো!');
@@ -2191,13 +2377,16 @@ var camPos=new THREE.Vector3(home.x+16,9,home.z+22);
 function updateCamera(dt,t){
   gimbalDisp=lerp(gimbalDisp,S.gimbal,1-Math.exp(-dt*11));
   if(!S.started){
-    /* opening shot: high over a Dhaka avenue, metro + traffic below */
-    camera.position.set(-86+Math.sin(t*0.07)*12,44+Math.sin(t*0.17)*3,182);
-    camera.lookAt(16,8,96);
-    drone.visible=true;drone.scale.setScalar(1);
-    drone.position.set(home.x,0.55+Math.sin(t*1.4)*0.05,home.z);
+    /* homepage: drone samne mukh kore centre-e, pichone lake-bridge-sobuj par */
+    var bobY=30+Math.sin(t*1.1)*0.7;
+    var portrait=innerWidth<innerHeight;
+    drone.visible=true;drone.scale.setScalar(portrait?1.45:1.9);
+    drone.position.set(330,bobY,150);
     drone.rotation.order='YXZ';
-    drone.rotation.y=Math.PI/2+Math.sin(t*0.4)*0.3;drone.rotation.x=0;drone.rotation.z=0;
+    drone.rotation.y=-1.38+Math.sin(t*0.25)*0.05;drone.rotation.x=0.03;drone.rotation.z=Math.sin(t*0.8)*0.02;
+    var camD=portrait?16.5:11.5;
+    camera.position.set(330-camD*0.94+Math.sin(t*0.13)*1.4,bobY+3.2,150+camD*0.34);
+    camera.lookAt(330+(portrait?9:19),bobY-5.5,150-(portrait?8:15));
     return;
   }
   if(S.view==='fpv'){
@@ -2216,9 +2405,9 @@ function updateCamera(dt,t){
     camera.position.copy(camPos);
     camera.lookAt(R.x+Math.sin(R.yaw)*5,R.y,R.z+Math.cos(R.yaw)*5);
   }else{ /* ড্রোন ভিউ */
-    drone.visible=true;drone.scale.setScalar(innerWidth<innerHeight?1.25:1.35);
+    drone.visible=true;drone.scale.setScalar(innerWidth<innerHeight?1.35:1.55);
     var portrait=innerWidth<innerHeight;
-    var dist=portrait?8.6:7.4,up=portrait?3.4:3.0;
+    var dist=portrait?8.6:7.0,up=portrait?3.4:2.7;
     var k=1-Math.exp(-dt*5.5);
     camPos.x=lerp(camPos.x,R.x-Math.sin(R.yaw)*dist,k);
     camPos.y=lerp(camPos.y,R.y+up,k);
@@ -2227,7 +2416,7 @@ function updateCamera(dt,t){
     if(S.shot&&S.shot.target)
       camera.lookAt(R.x*0.68+S.shot.target.x*0.32,R.y+0.2,R.z*0.68+S.shot.target.z*0.32);
     else
-      camera.lookAt(R.x+Math.sin(R.yaw)*2.2,R.y+0.15,R.z+Math.cos(R.yaw)*2.2);
+      camera.lookAt(R.x+Math.sin(R.yaw)*1.6,R.y+0.1,R.z+Math.cos(R.yaw)*1.6);
   }
 }
 
@@ -2288,6 +2477,7 @@ addEventListener('resize',function(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
 });
+setMode('normal');setView('chase',false);syncFlightBtns();renderGallery();
 updateMission();drawCompass();drawMinimap();
 })();
 </script>
